@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0A0A0A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Workout">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<title>Workout Tracker</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600;700&display=swap');
+:root{
+  --bg:#0A0A0A;--surface:#151515;--surface2:#1E1E1E;--surface3:#262626;--border:#2A2A2A;
+  --accent:#C8FF00;--accent-dim:#9bbf00;--text:#F0F0F0;--muted:#777;--danger:#FF5555;--amber:#ffb000;
+  --radius:14px;--display:"Bebas Neue","Arial Narrow",sans-serif;--body:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--body);
+  background-image:radial-gradient(120% 70% at 50% -10%,rgba(200,255,0,.07),transparent 60%);background-attachment:fixed}
+button{font-family:var(--body);cursor:pointer}
+input,select,textarea{font-family:var(--body)}
+::-webkit-scrollbar{width:3px;height:3px}::-webkit-scrollbar-thumb{background:var(--border)}
+select option,optgroup{background:var(--surface2);color:var(--text)}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+#app{max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+header{position:sticky;top:0;z-index:20;background:rgba(10,10,10,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);
+  padding:14px 18px;padding-top:max(14px,env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between}
+.logo{font-family:var(--display);font-size:23px;letter-spacing:3px}.logo span{color:var(--accent)}
+.menu-btn{background:none;border:none;color:var(--muted);font-size:22px;padding:4px 8px;line-height:1}
+main{flex:1;padding:18px;animation:fade .3s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.stack{display:flex;flex-direction:column;gap:18px}
+nav{position:sticky;bottom:0;z-index:20;display:flex;background:var(--surface);border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom)}
+.nav-btn{flex:1;padding:11px 0;background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:3px;border-top:2px solid transparent;margin-top:-1px;color:var(--muted);transition:color .15s}
+.nav-btn .ic{font-size:17px;line-height:1}.nav-btn .lb{font-size:9.5px;letter-spacing:1.5px;font-weight:700}
+.nav-btn.active{color:var(--accent);border-top-color:var(--accent)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+.lbl{font-size:10px;font-weight:700;letter-spacing:1.6px;color:var(--muted);margin-bottom:8px}
+.section-title{font-family:var(--display);font-size:18px;letter-spacing:1.5px;margin-bottom:12px}
+.field{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:9px;color:var(--text);font-size:15px;padding:11px 12px;outline:none;transition:border-color .15s}
+.field:focus{border-color:var(--accent-dim)}
+.field.sel{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23777' stroke-width='1.6' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;padding-right:34px}
+.center{text-align:center}
+.sets-head,.set-row{display:grid;grid-template-columns:26px 1fr 1fr 30px;gap:7px;align-items:center}
+.sets-head{margin-bottom:6px}.sets-head span{font-size:9.5px;color:var(--muted);text-align:center;letter-spacing:1px}
+.set-row{margin-bottom:7px}.set-n{text-align:center;color:var(--accent);font-weight:700;font-size:13px}
+.set-x{background:none;border:none;color:var(--border);font-size:20px;line-height:1;padding:0;transition:color .15s}.set-x.on{color:var(--danger)}
+.btn{padding:12px 0;border-radius:9px;font-size:13px;font-weight:700;letter-spacing:.5px;border:none;transition:transform .1s,background .2s,opacity .2s}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--accent);color:#000}.btn-primary:disabled{background:var(--surface2);color:var(--muted)}
+.btn-ghost{background:none;border:1px solid var(--border);color:var(--muted);font-weight:600}
+.btn-flash{background:var(--accent-dim)!important;color:#000!important}
+.btn-full{width:100%;padding:13px 0;border-radius:10px}
+.row{display:flex;gap:9px}
+.toggle,.seg{display:flex;background:var(--surface2);border-radius:9px;padding:3px;gap:3px;border:1px solid var(--border)}
+.seg{background:var(--surface);border-radius:10px}
+.toggle button,.seg button{flex:1;padding:8px 0;border:none;background:none;border-radius:7px;font-size:11px;font-weight:700;letter-spacing:.5px;color:var(--muted)}
+.seg button{padding:9px 0;font-size:12px}
+.toggle button.on,.seg button.on{background:var(--accent);color:#000}
+.strip{display:flex;gap:10px}
+.strip .pill{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:11px 8px;text-align:center}
+.strip .num{font-family:var(--display);font-size:24px;letter-spacing:1px;color:var(--accent);line-height:1}
+.strip .cap{font-size:9px;color:var(--muted);letter-spacing:1.3px;margin-top:4px}
+.entry{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.entry .ex{font-size:14px;font-weight:600;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.entry .meta{font-size:12px;color:var(--muted)}.entry .meta .hl{color:var(--accent)}
+.del{background:none;border:none;color:var(--border);font-size:20px;line-height:1;padding:4px 6px;flex-shrink:0;transition:color .15s}
+.pr-badge{display:inline-block;background:var(--accent);color:#000;font-size:8.5px;font-weight:700;letter-spacing:1px;padding:2px 6px;border-radius:5px;margin-left:6px;vertical-align:middle}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:13px 8px;text-align:center}
+.stat .cap{font-size:9px;color:var(--muted);letter-spacing:1.3px;margin-bottom:5px}
+.stat .val{font-family:var(--display);font-size:21px;letter-spacing:1px}
+.stat .val.acc,.stat .val.up{color:var(--accent)}.stat .val.down{color:#ff7070}
+.chart-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:15px 6px 8px}
+.chart-card .lbl{padding-left:12px}.chart-empty{text-align:center;color:var(--muted);font-size:13px;padding:40px 0}
+.tbl{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.tbl .thead,.tbl .trow{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;padding:10px 14px}
+.tbl .thead{background:var(--surface2);border-bottom:1px solid var(--border)}
+.tbl .thead span{font-size:9.5px;color:var(--muted);letter-spacing:1.4px;font-weight:700;text-align:center}
+.tbl .trow{border-bottom:1px solid var(--border);font-size:13px}.tbl .trow:last-child{border-bottom:none}
+.tbl .trow span{text-align:center}.tbl .trow .d{color:var(--muted)}.tbl .trow .a{color:var(--accent);font-weight:700}
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.thumb{position:relative;aspect-ratio:3/4;border-radius:11px;overflow:hidden;background:var(--surface2);border:2px solid transparent;transition:border-color .15s}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .cap{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.85));padding:14px 7px 6px;font-size:10px;color:#fff}
+.thumb .cap b{color:var(--accent);font-weight:700}
+.thumb.sel{border-color:var(--accent)}
+.thumb .selnum{position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:50%;background:var(--accent);color:#000;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.empty{text-align:center;color:var(--muted);font-size:14px;line-height:1.7;padding:34px 10px}
+.empty .big{font-family:var(--display);font-size:20px;letter-spacing:1px;color:var(--text);margin-bottom:6px}
+.float-cmp{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(72px + env(safe-area-inset-bottom));background:var(--accent);color:#000;font-weight:700;font-size:13px;letter-spacing:.5px;padding:13px 26px;border:none;border-radius:30px;box-shadow:0 6px 20px rgba(200,255,0,.25);z-index:25}
+.overlay{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.75);backdrop-filter:blur(4px);display:none;align-items:flex-end;justify-content:center}
+.overlay.show{display:flex;animation:fade .2s ease}
+.sheet{background:var(--surface);width:100%;max-width:520px;border-radius:20px 20px 0 0;border-top:1px solid var(--border);padding:20px 18px;padding-bottom:max(20px,env(safe-area-inset-bottom));max-height:90vh;overflow-y:auto;animation:slideup .25s cubic-bezier(.2,.8,.2,1)}
+@keyframes slideup{from{transform:translateY(40px)}to{transform:none}}
+.sheet h3{font-family:var(--display);font-size:21px;letter-spacing:1.5px;margin-bottom:16px}
+.sheet .grip{width:38px;height:4px;background:var(--surface3);border-radius:3px;margin:0 auto 16px}
+.viewer-img{width:100%;border-radius:12px;display:block;margin-bottom:14px}
+.cmp-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.cmp-grid img{width:100%;border-radius:10px;display:block}
+.cmp-grid .lab{font-size:10px;letter-spacing:1px;color:var(--muted);margin-bottom:5px;text-align:center}
+.cmp-grid .wt{text-align:center;font-family:var(--display);font-size:18px;color:var(--accent);margin-top:6px;letter-spacing:1px}
+.cmp-diff{background:var(--surface2);border-radius:10px;padding:12px;text-align:center;font-size:13px;color:var(--muted)}.cmp-diff b{color:var(--accent);font-weight:700}
+.menu-item{display:flex;align-items:center;gap:12px;padding:14px 4px;border-bottom:1px solid var(--border);font-size:15px}.menu-item:last-child{border-bottom:none}
+.menu-item .mi-ic{font-size:18px;width:22px;text-align:center}
+.note-txt{font-size:13px;line-height:1.5;color:#ccc;margin-top:6px}
+.field-note{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.5}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px}
+.chip{background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:7px 12px;font-size:12px;color:var(--text)}
+.chip.done{opacity:.45}.chip.done::before{content:"✓ ";color:var(--accent)}
+.hint{background:var(--surface2);border-left:3px solid var(--accent);border-radius:8px;padding:10px 12px;font-size:12.5px;line-height:1.5;color:#bbb;margin-bottom:16px}.hint b{color:var(--text)}
+.rt-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.rt-head .nm{font-size:13px;font-weight:700}.rt-head .nm small{color:var(--muted);font-weight:400;display:block;font-size:11px;margin-top:2px}
+.volbar-track{position:relative;height:11px;background:var(--surface2);border-radius:6px;overflow:hidden}
+.hmgrid{display:flex;gap:3px;overflow-x:auto;padding-bottom:4px}
+.hmcol{display:flex;flex-direction:column;gap:3px}
+.hmcell{width:13px;height:13px;border-radius:3px}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <span class="logo">WORKOUT<span> TRACKER</span></span>
+    <button class="menu-btn" onclick="openMenu()">⋯</button>
+  </header>
+  <main id="view"></main>
+  <nav id="nav">
+    <button class="nav-btn" data-v="log" onclick="go('log')"><span class="ic">＋</span><span class="lb">LOG</span></button>
+    <button class="nav-btn" data-v="stats" onclick="go('stats')"><span class="ic">↑</span><span class="lb">STATS</span></button>
+    <button class="nav-btn" data-v="photos" onclick="go('photos')"><span class="ic">▣</span><span class="lb">POZE</span></button>
+    <button class="nav-btn" data-v="body" onclick="go('body')"><span class="ic">◷</span><span class="lb">CORP</span></button>
+  </nav>
+</div>
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeModal()">
+  <div class="sheet" id="sheet"><div class="grip"></div><div id="sheet-content"></div></div>
+</div>
+<input type="file" id="import-file" accept="application/json" class="hidden">
+
+<script>
+"use strict";
+/* ===== constants ===== */
+const TODAY=new Date().toISOString().slice(0,10);
+const ACCENT="#C8FF00";
+const EX={
+  "Piept":["Împins la bancă","Împins înclinat (bară)","Împins înclinat (gantere)","Împins declinat","Flotări","Dips piept","Fluturări (pec deck)","Cable crossover"],
+  "Spate":["Tracțiuni","Tracțiuni priză largă","Lat pulldown","Ramat cu bara","Ramat cu gantera","Ramat la cablu","T-bar row","Pullover","Hiperextensii"],
+  "Umeri":["Împins deasupra capului (OHP)","Împins militar gantere","Arnold press","Ridicări laterale","Ridicări frontale","Fluturări inverse","Face pull","Ridicări trapez (shrugs)"],
+  "Biceps":["Flexii cu bara","Flexii cu bara EZ","Flexii ciocan","Flexii înclinat","Preacher curl","Flexii la cablu","Concentration curl","Spider curl"],
+  "Triceps":["Pushdown la cablu","Pushdown cu funie","Skull crushers","Extensii overhead","Împins priză îngustă","Dips triceps","Kickback","French press"],
+  "Picioare":["Genuflexiuni","Front squat","Hack squat","Presă picioare","Fandări","Fandări bulgărești","Îndreptări românești (RDL)","Îndreptări (deadlift)","Îndreptări sumo","Flexii femurale","Extensii cvadriceps","Hip thrust","Ridicări pe vârfuri","Adductor/Abductor"],
+  "Antebraț":["Reverse curl","Wrist curl","Reverse wrist curl","Farmer's walk"],
+  "Abdomen":["Crunch","Ridicări de picioare","Plank","Russian twist","Cable crunch","Ab wheel"]
+};
+const EX2CAT={}; for(const c in EX) EX[c].forEach(e=>EX2CAT[e]=c);
+const GROUPS=["Piept","Spate","Umeri","Biceps","Triceps","Picioare","Antebraț","Abdomen"];
+const BODY_PARTS=["Piept","Talie","Șold","Bicep","Antebraț","Coapsă","Gambă","Umeri","Gât"];
+const PRESETS={
+  "Upper / Lower (4 zile)":{
+    "Upper A (împins + brațe)":["Împins la bancă","Împins deasupra capului (OHP)","Împins înclinat (gantere)","Lat pulldown","Pushdown la cablu","Extensii overhead","Flexii cu bara","Flexii înclinat"],
+    "Lower A":["Genuflexiuni","Îndreptări românești (RDL)","Presă picioare","Flexii femurale","Ridicări pe vârfuri"],
+    "Upper B (tras + brațe)":["Tracțiuni","Ramat cu bara","Ramat la cablu","Împins înclinat (gantere)","Ridicări laterale","Flexii cu bara EZ","Flexii ciocan","Pushdown cu funie"],
+    "Lower B":["Îndreptări (deadlift)","Hack squat","Extensii cvadriceps","Flexii femurale","Ridicări pe vârfuri"]
+  },
+  "PPL + Brațe (5 zile)":{
+    "Push":["Împins la bancă","Împins înclinat (gantere)","Împins deasupra capului (OHP)","Ridicări laterale","Pushdown la cablu","Extensii overhead"],
+    "Pull":["Tracțiuni","Ramat cu bara","Ramat la cablu","Face pull","Flexii cu bara","Flexii înclinat"],
+    "Picioare":["Genuflexiuni","Îndreptări românești (RDL)","Presă picioare","Flexii femurale","Ridicări pe vârfuri"],
+    "Brațe":["Împins priză îngustă","Flexii cu bara EZ","Skull crushers","Flexii ciocan","Pushdown cu funie","Preacher curl"],
+    "Upper (puncte slabe)":["Împins înclinat (gantere)","Lat pulldown","Ridicări laterale","Spider curl","Extensii overhead"]
+  },
+  "PPL ×2 (6 zile)":{
+    "Push A":["Împins la bancă","Împins deasupra capului (OHP)","Împins înclinat (gantere)","Ridicări laterale","Împins priză îngustă","Pushdown la cablu"],
+    "Pull A":["Tracțiuni","Ramat cu bara","Ramat la cablu","Flexii cu bara","Flexii înclinat","Face pull"],
+    "Picioare A":["Genuflexiuni","Îndreptări românești (RDL)","Presă picioare","Flexii femurale","Ridicări pe vârfuri"],
+    "Push B (triceps)":["Skull crushers","Dips triceps","Împins înclinat (gantere)","Ridicări laterale","Extensii overhead"],
+    "Pull B (biceps)":["Flexii cu bara EZ","Flexii ciocan","Lat pulldown","Ramat la cablu","Fluturări inverse"],
+    "Picioare B":["Front squat","Fandări bulgărești","Extensii cvadriceps","Flexii femurale","Ridicări pe vârfuri"]
+  }
+};
+const MONTHS=["Ian","Feb","Mar","Apr","Mai","Iun","Iul","Aug","Sep","Oct","Noi","Dec"];
+
+/* ===== state ===== */
+const state={view:"log",statsTab:"progres",corpTab:"greutate",
+  workouts:[],bodyweight:[],measurements:[],photos:[],customEx:[],
+  prog:{exercise:"",metric:"weight"},compareMode:false,compareSel:[],activeRoutine:null};
+const imgCache={},memImgs={},mem={};
+
+/* ===== storage ===== */
+function lsGet(k){try{return localStorage.getItem(k);}catch(e){return mem[k]??null;}}
+function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){mem[k]=v;}}
+function lsDel(k){try{localStorage.removeItem(k);}catch(e){}delete mem[k];}
+let idb=null;
+function openDB(){return new Promise(res=>{try{const r=indexedDB.open("wt-photos",1);
+  r.onupgradeneeded=()=>r.result.createObjectStore("imgs");r.onsuccess=()=>res(r.result);r.onerror=()=>res(null);}catch(e){res(null);}});}
+function idbPut(id,d){return new Promise(res=>{if(!idb){memImgs[id]=d;return res();}
+  try{const tx=idb.transaction("imgs","readwrite");tx.objectStore("imgs").put(d,id);tx.oncomplete=res;tx.onerror=()=>{memImgs[id]=d;res();};}catch(e){memImgs[id]=d;res();}});}
+function idbGet(id){return new Promise(res=>{if(!idb)return res(memImgs[id]??null);
+  try{const tx=idb.transaction("imgs","readonly");const r=tx.objectStore("imgs").get(id);r.onsuccess=()=>res(r.result??memImgs[id]??null);r.onerror=()=>res(memImgs[id]??null);}catch(e){res(memImgs[id]??null);}});}
+function idbDel(id){delete memImgs[id];if(!idb)return;try{idb.transaction("imgs","readwrite").objectStore("imgs").delete(id);}catch(e){}}
+function saveAll(){
+  lsSet("wt_workouts",JSON.stringify(state.workouts));
+  lsSet("wt_bodyweight",JSON.stringify(state.bodyweight));
+  lsSet("wt_measurements",JSON.stringify(state.measurements));
+  lsSet("wt_photos",JSON.stringify(state.photos));
+  lsSet("wt_customEx",JSON.stringify(state.customEx));
+}
+async function loadAll(){
+  const j=(k)=>{try{return JSON.parse(lsGet(k)||"[]");}catch(e){return [];}};
+  state.workouts=j("wt_workouts");state.bodyweight=j("wt_bodyweight");state.measurements=j("wt_measurements");
+  state.photos=j("wt_photos");state.customEx=j("wt_customEx");
+  for(const p of state.photos) imgCache[p.id]=await idbGet(p.id);
+}
+
+/* ===== utils ===== */
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmtShort=d=>{const p=d.split("-");return p[2]+"/"+p[1];};
+const fmtLong=d=>{const p=d.split("-");return p[2]+"."+p[1]+"."+p[0];};
+const e1RM=(w,r)=>w>0?Math.round(w*(1+r/30)):0;
+const daysBetween=(a,b)=>Math.round(Math.abs(new Date(a)-new Date(b))/86400000);
+const num=v=>{const n=parseFloat(v);return isNaN(n)?0:n;};
+const isoOf=dt=>dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0")+"-"+String(dt.getDate()).padStart(2,"0");
+function sessionStats(sets){const v=sets.filter(s=>s.r>0);
+  return{maxW:v.length?Math.max(...v.map(s=>s.w)):0,maxR:v.length?Math.max(...v.map(s=>s.r)):0,
+    vol:v.reduce((a,s)=>a+s.w*s.r,0),best1rm:v.length?Math.max(...v.map(s=>e1RM(s.w,s.r))):0,count:v.length};}
+function bestEverFor(ex){let w=0,r=0,o=0;state.workouts.filter(x=>x.exercise===ex).forEach(s=>{const st=sessionStats(s.sets);w=Math.max(w,st.maxW);r=Math.max(r,st.maxR);o=Math.max(o,st.best1rm);});return{w,r,o};}
+function lastSession(ex){return state.workouts.filter(w=>w.exercise===ex).slice().sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(a.id<b.id?1:-1))[0];}
+const muscleOf=ex=>EX2CAT[ex]||"Altele";
+function weeklyVolume(){const r={};state.workouts.filter(w=>daysBetween(w.date,TODAY)<=6).forEach(w=>{const m=muscleOf(w.exercise);r[m]=(r[m]||0)+sessionStats(w.sets).count;});return r;}
+
+/* ===== chart ===== */
+function chartSVG(series,color,opts){opts=opts||{};
+  if(!series.length)return '<div class="chart-empty">Fără date</div>';
+  const W=320,H=190,pL=34,pR=12,pT=14,pB=26,n=series.length;
+  const vals=series.map(s=>s.value);let mn=Math.min(...vals),mx=Math.max(...vals);
+  if(mn===mx){const d=Math.max(1,Math.abs(mn)*.1);mn-=d;mx+=d;}
+  const pv=(mx-mn)*.12;mn=Math.max(0,mn-pv);mx=mx+pv;
+  const pw=W-pL-pR,ph=H-pT-pB;
+  const X=i=>n===1?pL+pw/2:pL+(i/(n-1))*pw;
+  const Y=v=>pT+ph-((v-mn)/(mx-mn))*ph;
+  let grid="";for(let i=0;i<=4;i++){const v=mn+(mx-mn)*(i/4),y=Y(v);
+    grid+='<line x1="'+pL+'" y1="'+y.toFixed(1)+'" x2="'+(W-pR)+'" y2="'+y.toFixed(1)+'" stroke="#2A2A2A" stroke-dasharray="2 3"/>';
+    grid+='<text x="'+(pL-6)+'" y="'+(y+3).toFixed(1)+'" fill="#777" font-size="9" text-anchor="end">'+Math.round(v)+'</text>';}
+  let trend="";
+  if(opts.trend&&n>=3){let sx=0,sy=0,sxy=0,sxx=0;series.forEach((s,i)=>{sx+=i;sy+=s.value;sxy+=i*s.value;sxx+=i*i;});
+    const den=n*sxx-sx*sx;if(den!==0){const sl=(n*sxy-sx*sy)/den,ic=(sy-sl*sx)/n;
+      trend='<line x1="'+X(0).toFixed(1)+'" y1="'+Y(ic).toFixed(1)+'" x2="'+X(n-1).toFixed(1)+'" y2="'+Y(ic+sl*(n-1)).toFixed(1)+'" stroke="#9bbf00" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.7"/>';}}
+  const pts=series.map((s,i)=>X(i).toFixed(1)+","+Y(s.value).toFixed(1)).join(" ");
+  let area="",poly="";
+  if(n>1){area='<polygon points="'+X(0).toFixed(1)+','+(pT+ph).toFixed(1)+' '+pts+' '+X(n-1).toFixed(1)+','+(pT+ph).toFixed(1)+'" fill="'+color+'" opacity="0.08"/>';
+    poly='<polyline points="'+pts+'" fill="none" stroke="'+color+'" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';}
+  const dots=series.map((s,i)=>'<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(s.value).toFixed(1)+'" r="3.2" fill="'+color+'"/>').join("");
+  const idxs=n<=6?series.map((_,i)=>i):[0,Math.floor(n/3),Math.floor(2*n/3),n-1];let xl="";
+  [...new Set(idxs)].forEach(i=>{xl+='<text x="'+X(i).toFixed(1)+'" y="'+(H-8)+'" fill="#777" font-size="9" text-anchor="middle">'+series[i].label+'</text>';});
+  return '<svg viewBox="0 0 '+W+' '+H+'" width="100%" preserveAspectRatio="xMidYMid meet">'+grid+trend+area+poly+dots+xl+'</svg>';
+}
+
+/* ===== nav / render ===== */
+function go(v){state.view=v;if(v!=="photos"){state.compareMode=false;state.compareSel=[];}render();}
+function render(){
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.v===state.view));
+  const root=document.getElementById("view");
+  if(state.view==="log")root.innerHTML=viewLog();
+  else if(state.view==="stats")root.innerHTML=viewStats();
+  else if(state.view==="photos")root.innerHTML=viewPhotos();
+  else if(state.view==="body")root.innerHTML=viewCorp();
+  let fc=document.getElementById("floatCmp");
+  if(state.view==="photos"&&state.compareMode&&state.compareSel.length===2){
+    if(!fc){fc=document.createElement("button");fc.id="floatCmp";fc.className="float-cmp";fc.textContent="VEZI COMPARAȚIA";fc.onclick=openCompare;document.body.appendChild(fc);}
+  }else if(fc){fc.remove();}
+}
+
+/* ===== LOG ===== */
+function exerciseSelectHTML(id,selected,withNew){
+  let h='<select id="'+id+'" class="field sel" onchange="onExChange(this)"><option value="">Selectează exercițiu…</option>';
+  for(const cat in EX){h+='<optgroup label="— '+cat+'">';EX[cat].forEach(e=>{h+='<option value="'+esc(e)+'"'+(e===selected?" selected":"")+'>'+esc(e)+'</option>';});h+='</optgroup>';}
+  if(state.customEx.length){h+='<optgroup label="— Personalizate">';state.customEx.forEach(e=>{h+='<option value="'+esc(e)+'"'+(e===selected?" selected":"")+'>'+esc(e)+'</option>';});h+='</optgroup>';}
+  if(withNew)h+='<option value="__new__">＋ Adaugă exercițiu nou…</option>';
+  return h+'</select>';
+}
+function onExChange(sel){
+  if(sel.value==="__new__"){const name=(prompt("Numele exercițiului nou:")||"").trim();
+    if(name&&!state.customEx.includes(name)){state.customEx.push(name);saveAll();}
+    sel.outerHTML=exerciseSelectHTML(sel.id,name||"",true);
+    if(name){fillSetsFromLast(name);updateHint(name);}return;}
+  fillSetsFromLast(sel.value);updateHint(sel.value);
+}
+function setRowHTML(n,w,r){w=(w==null||w==="")?"":w;r=(r==null||r==="")?"":r;
+  return '<div class="set-row"><span class="set-n">'+n+'</span>'+
+    '<input class="field center in-w" type="number" inputmode="decimal" placeholder="kg" value="'+w+'">'+
+    '<input class="field center in-r" type="number" inputmode="numeric" placeholder="rep" value="'+r+'">'+
+    '<button class="set-x'+(n>1?" on":"")+'" onclick="removeSetRow(this)">×</button></div>';}
+function addSetRow(){const b=document.getElementById("sets-body");const d=document.createElement("div");d.innerHTML=setRowHTML(b.children.length+1,"","");b.appendChild(d.firstChild);renumberSets();}
+function removeSetRow(btn){const b=document.getElementById("sets-body");if(b.children.length<=1)return;btn.closest(".set-row").remove();renumberSets();}
+function renumberSets(){const rows=[...document.querySelectorAll("#sets-body .set-row")];rows.forEach((row,i)=>{row.querySelector(".set-n").textContent=i+1;row.querySelector(".set-x").classList.toggle("on",rows.length>1);});}
+function setExercise(ex){const sel=document.getElementById("log-ex");if(sel){if(![...sel.options].some(o=>o.value===ex)){const o=document.createElement("option");o.value=ex;o.textContent=ex;sel.appendChild(o);}sel.value=ex;}fillSetsFromLast(ex);updateHint(ex);
+  const f=document.getElementById("log-date");if(f)f.scrollIntoView({behavior:"smooth",block:"center"});}
+function pickRoutineEx(i){if(state.activeRoutine)setExercise(state.activeRoutine.exercises[i]);}
+function fillSetsFromLast(ex){const b=document.getElementById("sets-body");if(!b)return;const last=lastSession(ex);
+  if(last){b.innerHTML=last.sets.map((s,i)=>setRowHTML(i+1,s.w||"",s.r)).join("");}else{b.innerHTML=setRowHTML(1,"","");}renumberSets();}
+function updateHint(ex){const el=document.getElementById("log-hint");if(!el)return;const last=lastSession(ex);
+  if(!ex||!last){el.style.display="none";el.innerHTML="";return;}
+  const st=sessionStats(last.sets);
+  const uniform=last.sets.every(s=>s.w===last.sets[0].w&&s.r===last.sets[0].r);
+  const summ=uniform?(last.sets.length+"×"+last.sets[0].r+(last.sets[0].w>0?" @ "+last.sets[0].w+" kg":"")):last.sets.map(s=>s.w>0?s.w+"×"+s.r:s.r+" rep").join(", ");
+  let sugg;
+  if(st.maxW>0){const top=last.sets.filter(s=>s.w===st.maxW).sort((a,b)=>b.r-a.r)[0];sugg="Încearcă +1 rep ("+(top.r+1)+") la "+top.w+" kg, sau +2.5 kg ("+(top.w+2.5)+" kg)";}
+  else{sugg="Încearcă +1–2 repetări (țintă "+(st.maxR+1)+")";}
+  el.style.display="block";
+  el.innerHTML='Ultima dată ('+daysBetween(last.date,TODAY)+' zile): <b>'+summ+'</b><br><span style="color:var(--accent)">'+sugg+'</span>';
+}
+function clearRoutine(){state.activeRoutine=null;render();}
+function openRoutines(){let h='<h3>ALEGE O RUTINĂ</h3>';
+  Object.keys(PRESETS).forEach((p,i)=>{h+='<button class="btn btn-ghost btn-full" style="margin-bottom:10px;text-align:left;padding-left:16px" onclick="openRoutineDays('+i+')">'+esc(p)+'</button>';});
+  openModal(h);}
+function openRoutineDays(i){const p=Object.keys(PRESETS)[i];let h='<h3>'+esc(p)+'</h3>';
+  Object.keys(PRESETS[p]).forEach((d,j)=>{h+='<button class="btn btn-ghost btn-full" style="margin-bottom:10px;text-align:left;padding-left:16px" onclick="chooseRoutineDay('+i+','+j+')">'+esc(d)+'</button>';});
+  h+='<button class="btn btn-ghost btn-full" style="margin-top:6px;opacity:.7" onclick="openRoutines()">‹ Înapoi</button>';openModal(h);}
+function chooseRoutineDay(i,j){const p=Object.keys(PRESETS)[i],d=Object.keys(PRESETS[p])[j];
+  state.activeRoutine={program:p,day:d,exercises:PRESETS[p][d]};closeModal();render();}
+function stripHTML(){const total=state.workouts.length;const week=state.workouts.filter(w=>daysBetween(w.date,TODAY)<=6).length;const exT=new Set(state.workouts.map(w=>w.exercise)).size;
+  return '<div class="pill"><div class="num">'+total+'</div><div class="cap">ANTRENAMENTE</div></div><div class="pill"><div class="num">'+week+'</div><div class="cap">ULTIMELE 7 ZILE</div></div><div class="pill"><div class="num">'+exT+'</div><div class="cap">EXERCIȚII</div></div>';}
+function recentHTML(){if(!state.workouts.length)return '<div class="empty"><div class="big">FĂRĂ DATE</div>Niciun antrenament salvat.<br>Adaugă primul mai sus.</div>';
+  let h='<div class="lbl">ULTIMELE ANTRENAMENTE</div><div class="stack" style="gap:8px">';
+  state.workouts.slice(0,20).forEach(w=>{const st=sessionStats(w.sets);
+    const maxTxt=st.maxW>0?'<span class="hl">'+st.maxW+' kg</span> max':st.maxR+' rep max';
+    h+='<div class="entry"><div style="min-width:0"><div class="ex">'+esc(w.exercise)+(w.pr?'<span class="pr-badge">RECORD</span>':'')+'</div><div class="meta">'+fmtShort(w.date)+' · '+st.count+' serii · '+maxTxt+(st.vol?' · vol '+st.vol+' kg':'')+(w.rpe?' · RPE '+w.rpe:'')+'</div>'+(w.note?'<div class="meta" style="margin-top:2px;color:#999">„'+esc(w.note)+'"</div>':'')+'</div><button class="del" onclick="deleteWorkout(\''+w.id+'\')">×</button></div>';});
+  return h+'</div>';}
+function viewLog(){let h='<div class="stack"><div class="strip" id="strip">'+stripHTML()+'</div>';
+  if(state.activeRoutine){const ar=state.activeRoutine;
+    h+='<div class="card"><div class="rt-head"><div class="nm">'+esc(ar.day)+'<small>'+esc(ar.program)+'</small></div><button class="del" onclick="clearRoutine()">×</button></div><div class="chips">';
+    ar.exercises.forEach((ex,i)=>{const done=state.workouts.some(w=>w.exercise===ex&&w.date===TODAY);h+='<button class="chip'+(done?" done":"")+'" onclick="pickRoutineEx('+i+')">'+esc(ex)+'</button>';});
+    h+='</div></div>';}
+  else{h+='<button class="btn btn-ghost btn-full" onclick="openRoutines()">＋ Folosește o rutină presetată</button>';}
+  h+='<div class="card"><div class="lbl">DATA</div><input id="log-date" class="field" type="date" value="'+TODAY+'" style="margin-bottom:16px">'+
+    '<div class="lbl">EXERCIȚIU</div><div style="margin-bottom:12px">'+exerciseSelectHTML("log-ex","",true)+'</div>'+
+    '<div id="log-hint" class="hint" style="display:none"></div>'+
+    '<div class="lbl">SERII</div><div class="sets-head"><span>#</span><span>KG</span><span>REPS</span><span></span></div>'+
+    '<div id="sets-body">'+setRowHTML(1,"","")+'</div>'+
+    '<div class="lbl" style="margin-top:16px">RPE & NOTĂ (opțional)</div>'+
+    '<div class="row"><select id="log-rpe" class="field sel" style="flex:0 0 96px"><option value="">RPE</option>'+[6,7,8,9,10].map(n=>'<option value="'+n+'">'+n+'</option>').join("")+'</select>'+
+    '<input id="log-note" class="field" type="text" placeholder="notă scurtă" style="flex:1"></div>'+
+    '<div class="row" style="margin-top:14px"><button class="btn btn-ghost" style="flex:1" onclick="addSetRow()">+ Serie</button><button class="btn btn-primary" id="save-btn" style="flex:1.6" onclick="saveWorkout()">SALVEAZĂ</button></div>'+
+    '<div class="field-note">Lasă „kg" gol pentru exerciții cu greutatea corporală.</div></div>';
+  h+='<div id="recent">'+recentHTML()+'</div>';return h+'</div>';}
+function saveWorkout(){const ex=document.getElementById("log-ex").value;const date=document.getElementById("log-date").value||TODAY;if(!ex)return;
+  const sets=[...document.querySelectorAll("#sets-body .set-row")].map(r=>({w:num(r.querySelector(".in-w").value),r:num(r.querySelector(".in-r").value)})).filter(s=>s.r>0);
+  if(!sets.length)return;
+  const rpe=document.getElementById("log-rpe").value,note=document.getElementById("log-note").value.trim();
+  const prev=bestEverFor(ex),st=sessionStats(sets);const isPR=st.maxW>0?(st.best1rm>prev.o):(st.maxR>prev.r);
+  state.workouts.unshift({id:Date.now().toString(),date,exercise:ex,sets,pr:isPR,rpe:rpe?+rpe:null,note:note||""});saveAll();
+  const b=document.getElementById("save-btn");b.classList.add("btn-flash");b.textContent="✓ SALVAT";setTimeout(render,750);}
+function deleteWorkout(id){state.workouts=state.workouts.filter(w=>w.id!==id);saveAll();
+  const r=document.getElementById("recent");if(r)r.innerHTML=recentHTML();const s=document.getElementById("strip");if(s)s.innerHTML=stripHTML();}
+
+/* ===== STATS ===== */
+function setStatsTab(t){state.statsTab=t;render();}
+function viewStats(){
+  let h='<div class="stack"><div class="seg">'+
+    '<button class="'+(state.statsTab==="progres"?"on":"")+'" onclick="setStatsTab(\'progres\')">PROGRES</button>'+
+    '<button class="'+(state.statsTab==="volum"?"on":"")+'" onclick="setStatsTab(\'volum\')">VOLUM</button>'+
+    '<button class="'+(state.statsTab==="calendar"?"on":"")+'" onclick="setStatsTab(\'calendar\')">CALENDAR</button></div>';
+  if(state.statsTab==="progres")h+=statProgres();
+  else if(state.statsTab==="volum")h+=statVolum();
+  else h+=statCalendar();
+  return h+'</div>';
+}
+function setProgEx(v){state.prog.exercise=v;if(v){const b=bestEverFor(v);state.prog.metric=b.w>0?"weight":"reps";}render();}
+function setMetric(m){state.prog.metric=m;render();}
+function statProgres(){
+  const used=[...new Set(state.workouts.map(w=>w.exercise))].sort();
+  let h='<div><div class="lbl">EXERCIȚIU</div><select class="field sel" onchange="setProgEx(this.value)"><option value="">Selectează exercițiu…</option>';
+  used.forEach(e=>{h+='<option value="'+esc(e)+'"'+(e===state.prog.exercise?" selected":"")+'>'+esc(e)+'</option>';});h+='</select></div>';
+  if(!state.workouts.length)return h+'<div class="empty">Nu ai logat niciun antrenament încă.<br>Mergi la tab-ul LOG.</div>';
+  if(!state.prog.exercise)return h+'<div class="empty">Alege un exercițiu pentru a-ți vedea progresul.</div>';
+  const ex=state.prog.exercise;const sessions=state.workouts.filter(w=>w.exercise===ex).slice().sort((a,b)=>a.date.localeCompare(b.date));
+  const best=bestEverFor(ex),hasW=best.w>0,metric=state.prog.metric;
+  const series=sessions.map(s=>{const st=sessionStats(s.sets);return{label:fmtShort(s.date),value:metric==="weight"?st.maxW:metric==="reps"?st.maxR:st.vol};});
+  const first=series.length?series[0].value:0,last=series.length?series[series.length-1].value:0,delta=+(last-first).toFixed(1);
+  const unit=metric==="reps"?"":" kg";const ml=metric==="weight"?"GREUTATE MAX (kg)":metric==="reps"?"REPETĂRI MAX":"VOLUM (kg)";
+  let cards=hasW?[["MAX",best.w+" kg","acc"],["1RM EST.",best.o+" kg",""],["SESIUNI",sessions.length,""]]:[["MAX REPS",best.r,"acc"],["SERII TOTAL",sessions.reduce((a,w)=>a+sessionStats(w.sets).count,0),""],["SESIUNI",sessions.length,""]];
+  h+='<div class="stats">';cards.forEach(c=>h+='<div class="stat"><div class="cap">'+c[0]+'</div><div class="val '+c[2]+'">'+c[1]+'</div></div>');h+='</div>';
+  h+='<div class="toggle"><button class="'+(metric==="weight"?"on":"")+'" onclick="setMetric(\'weight\')">GREUTATE</button><button class="'+(metric==="reps"?"on":"")+'" onclick="setMetric(\'reps\')">REPS</button><button class="'+(metric==="volume"?"on":"")+'" onclick="setMetric(\'volume\')">VOLUM</button></div>';
+  h+='<div class="chart-card"><div class="lbl">'+ml+(series.length>1?'  ·  '+(delta>=0?"+":"")+delta+unit+' total':'')+'</div>'+chartSVG(series,ACCENT,{trend:true})+'</div>';
+  h+='<div><div class="lbl">ISTORIC SESIUNI</div><div class="tbl"><div class="thead"><span>DATA</span><span>MAX</span><span>VOLUM</span><span>SERII</span></div>';
+  sessions.slice().reverse().forEach(s=>{const st=sessionStats(s.sets);h+='<div class="trow"><span class="d">'+fmtShort(s.date)+'</span><span class="a">'+(st.maxW>0?st.maxW+" kg":st.maxR+" rep")+'</span><span>'+(st.vol||"–")+(st.vol?" kg":"")+'</span><span>'+st.count+'</span></div>';});
+  return h+'</div></div>';
+}
+function statVolum(){
+  const vol=weeklyVolume();const total=Object.values(vol).reduce((a,b)=>a+b,0);
+  let h='<div class="lbl">VOLUM SĂPTĂMÂNAL · ULTIMELE 7 ZILE</div>';
+  if(!total)return h+'<div class="empty">Niciun antrenament în ultimele 7 zile.</div>';
+  const list=GROUPS.slice();if(vol["Altele"])list.push("Altele");
+  const maxScale=Math.max(22,...list.map(g=>(vol[g]||0)+2));
+  h+='<div class="card">';
+  list.forEach(g=>{const c=vol[g]||0;const col=c<10?"#777":c<=20?"var(--accent)":"var(--amber)";
+    const z1=10/maxScale*100,z2=20/maxScale*100,fill=Math.min(100,c/maxScale*100);
+    h+='<div style="margin-bottom:13px"><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px"><span>'+g+'</span><span style="color:'+col+';font-weight:700">'+c+' serii</span></div>'+
+      '<div class="volbar-track"><div style="position:absolute;left:'+z1.toFixed(1)+'%;width:'+(z2-z1).toFixed(1)+'%;top:0;bottom:0;background:rgba(200,255,0,.13)"></div><div style="position:absolute;left:0;top:0;bottom:0;width:'+fill.toFixed(1)+'%;background:'+col+';border-radius:6px"></div></div></div>';});
+  h+='</div><div class="field-note">Zona verde = 10–20 serii/săptămână, intervalul uzual recomandat pentru hipertrofie. Se numără seriile pentru mușchiul principal al fiecărui exercițiu.</div>';
+  return h;
+}
+function statCalendar(){
+  const setsByDate={};state.workouts.forEach(w=>{setsByDate[w.date]=(setsByDate[w.date]||0)+sessionStats(w.sets).count;});
+  const trained30=new Set(state.workouts.filter(w=>daysBetween(w.date,TODAY)<=29).map(w=>w.date)).size;
+  const totalDays=new Set(state.workouts.map(w=>w.date)).size;
+  const weekSets=state.workouts.filter(w=>daysBetween(w.date,TODAY)<=6).reduce((a,w)=>a+sessionStats(w.sets).count,0);
+  let h='<div class="stats"><div class="stat"><div class="cap">ZILE / 30</div><div class="val acc">'+trained30+'</div></div><div class="stat"><div class="cap">TOTAL ZILE</div><div class="val">'+totalDays+'</div></div><div class="stat"><div class="cap">SERII / SĂPT</div><div class="val">'+weekSets+'</div></div></div>';
+  if(!state.workouts.length)return h+'<div class="empty">Niciun antrenament logat încă.</div>';
+  const weeks=17;const[ty,tm,td]=TODAY.split("-").map(Number);const base=new Date(ty,tm-1,td);
+  const dow=(base.getDay()+6)%7;const thisMon=new Date(base);thisMon.setDate(base.getDate()-dow);
+  const start=new Date(thisMon);start.setDate(thisMon.getDate()-(weeks-1)*7);
+  const lvlColor=s=>s===0?"var(--surface2)":s<=5?"rgba(200,255,0,.28)":s<=12?"rgba(200,255,0,.6)":"var(--accent)";
+  let grid='<div class="hmgrid">';
+  for(let c=0;c<weeks;c++){const colStart=new Date(start);colStart.setDate(start.getDate()+c*7);grid+='<div class="hmcol">';
+    for(let r=0;r<7;r++){const cur=new Date(colStart);cur.setDate(colStart.getDate()+r);const iso=isoOf(cur);const fut=iso>TODAY;const s=setsByDate[iso]||0;
+      grid+='<div class="hmcell" title="'+iso+(fut?"":" · "+s+" serii")+'" style="background:'+(fut?"transparent":lvlColor(s))+'"></div>';}
+    grid+='</div>';}
+  grid+='</div>';
+  h+='<div class="chart-card"><div class="lbl">ZILE ANTRENATE · ULTIMELE 17 SĂPTĂMÂNI</div><div style="padding:6px 8px 0">'+grid+
+    '<div style="display:flex;align-items:center;gap:5px;justify-content:flex-end;margin-top:10px;font-size:10px;color:var(--muted)">mai puțin'+
+    ['var(--surface2)','rgba(200,255,0,.28)','rgba(200,255,0,.6)','var(--accent)'].map(c=>'<span style="width:11px;height:11px;border-radius:3px;background:'+c+';display:inline-block"></span>').join("")+'mai mult</div></div></div>';
+  return h;
+}
+
+/* ===== PHOTOS ===== */
+function toggleCompareMode(){state.compareMode=!state.compareMode;state.compareSel=[];render();}
+function toggleCompare(id){const i=state.compareSel.indexOf(id);if(i>=0)state.compareSel.splice(i,1);else{if(state.compareSel.length>=2)state.compareSel.shift();state.compareSel.push(id);}render();}
+function viewPhotos(){let h='<div class="stack"><div style="display:flex;justify-content:space-between;align-items:center"><span class="section-title" style="margin:0">PROGRES FOTO</span>';
+  if(state.photos.length>=2)h+='<button class="btn '+(state.compareMode?"btn-primary":"btn-ghost")+'" style="padding:8px 14px" onclick="toggleCompareMode()">'+(state.compareMode?"ANULEAZĂ":"COMPARĂ")+'</button>';
+  h+='</div><button class="btn btn-primary btn-full" onclick="openAddPhoto()">＋ ADAUGĂ POZĂ</button>';
+  if(state.compareMode)h+='<div class="field-note" style="text-align:center;margin-top:-4px">Alege 2 poze pentru a le compara ('+state.compareSel.length+'/2)</div>';
+  if(!state.photos.length)return h+'<div class="empty"><div class="big">FĂRĂ POZE</div>Adaugă o poză cu data și greutatea ta.<br>Vei putea compara „înainte / după".</div></div>';
+  const sorted=state.photos.slice().sort((a,b)=>b.date.localeCompare(a.date));h+='<div class="gallery">';
+  sorted.forEach(p=>{const sel=state.compareSel.indexOf(p.id);const src=imgCache[p.id]||"";const act=state.compareMode?'toggleCompare(\''+p.id+'\')':'openPhoto(\''+p.id+'\')';
+    h+='<div class="thumb'+(sel>=0?" sel":"")+'" onclick="'+act+'">'+(src?'<img src="'+src+'" alt="">':'')+(sel>=0?'<div class="selnum">'+(sel+1)+'</div>':'')+'<div class="cap">'+fmtShort(p.date)+(p.kg?' · <b>'+p.kg+' kg</b>':'')+'</div></div>';});
+  return h+'</div></div>';}
+function openAddPhoto(){openModal('<h3>ADAUGĂ POZĂ</h3><div class="lbl">FOTOGRAFIE</div><input id="ph-file" class="field" type="file" accept="image/*" style="margin-bottom:16px;padding:9px"><div class="lbl">DATA</div><input id="ph-date" class="field" type="date" value="'+TODAY+'" style="margin-bottom:16px"><div class="lbl">GREUTATE CORPORALĂ (opțional)</div><input id="ph-kg" class="field" type="number" inputmode="decimal" placeholder="kg" style="margin-bottom:16px"><div class="lbl">NOTĂ (opțional)</div><input id="ph-note" class="field" type="text" placeholder="ex: început de bulk" style="margin-bottom:18px"><button class="btn btn-primary btn-full" id="ph-save" onclick="savePhoto()">SALVEAZĂ</button>');}
+function processImage(file,cb){const reader=new FileReader();reader.onload=e=>{const img=new Image();img.onload=()=>{const max=820;let w=img.width,h=img.height;if(w>h&&w>max){h=Math.round(h*max/w);w=max;}else if(h>=w&&h>max){w=Math.round(w*max/h);h=max;}const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);try{cb(c.toDataURL("image/jpeg",.72));}catch(err){cb(e.target.result);}};img.onerror=()=>cb(null);img.src=e.target.result;};reader.readAsDataURL(file);}
+function savePhoto(){const f=document.getElementById("ph-file").files[0];if(!f){alert("Alege o fotografie.");return;}
+  const date=document.getElementById("ph-date").value||TODAY,kg=num(document.getElementById("ph-kg").value),note=document.getElementById("ph-note").value.trim();
+  const btn=document.getElementById("ph-save");btn.textContent="SE PROCESEAZĂ…";btn.disabled=true;
+  processImage(f,async(data)=>{if(!data){alert("Nu am putut citi imaginea.");btn.disabled=false;btn.textContent="SALVEAZĂ";return;}
+    const id="p"+Date.now();await idbPut(id,data);imgCache[id]=data;state.photos.push({id,date,kg:kg||null,note});saveAll();closeModal();render();});}
+function openPhoto(id){const p=state.photos.find(x=>x.id===id);if(!p)return;
+  openModal('<img class="viewer-img" src="'+(imgCache[id]||"")+'" alt=""><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px"><span style="font-family:var(--display);font-size:22px;letter-spacing:1px">'+fmtLong(p.date)+'</span>'+(p.kg?'<span style="font-family:var(--display);font-size:22px;color:var(--accent);letter-spacing:1px">'+p.kg+' kg</span>':'')+'</div>'+(p.note?'<div class="note-txt">'+esc(p.note)+'</div>':'')+'<button class="btn btn-ghost btn-full" style="margin-top:18px;color:var(--danger);border-color:#3a2020" onclick="deletePhoto(\''+id+'\')">Șterge poza</button>');}
+function deletePhoto(id){if(!confirm("Ștergi această poză?"))return;state.photos=state.photos.filter(p=>p.id!==id);state.compareSel=state.compareSel.filter(x=>x!==id);idbDel(id);delete imgCache[id];saveAll();closeModal();render();}
+function openCompare(){const[a,b]=state.compareSel.map(id=>state.photos.find(p=>p.id===id));if(!a||!b)return;
+  const older=a.date<=b.date?a:b,newer=a.date<=b.date?b:a,days=daysBetween(older.date,newer.date);
+  let diff='Interval: <b>'+days+' zile</b>';if(older.kg&&newer.kg){const d=+(newer.kg-older.kg).toFixed(1);diff+='  ·  greutate: <b>'+(d>=0?"+":"")+d+' kg</b>';}
+  openModal('<h3>ÎNAINTE / DUPĂ</h3><div class="cmp-grid"><div><div class="lab">ÎNAINTE · '+fmtShort(older.date)+'</div><img src="'+(imgCache[older.id]||"")+'">'+(older.kg?'<div class="wt">'+older.kg+' kg</div>':'')+'</div><div><div class="lab">DUPĂ · '+fmtShort(newer.date)+'</div><img src="'+(imgCache[newer.id]||"")+'">'+(newer.kg?'<div class="wt">'+newer.kg+' kg</div>':'')+'</div></div><div class="cmp-diff">'+diff+'</div><button class="btn btn-primary btn-full" style="margin-top:14px" onclick="generateCard(\''+older.id+'\',\''+newer.id+'\')">⬇ DESCARCĂ CARD PROGRES</button>');}
+
+/* ===== shareable card ===== */
+function loadImg(src){return new Promise(res=>{if(!src)return res(null);const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src;});}
+function drawCover(ctx,img,dx,dy,dw,dh){const ir=img.width/img.height,rr=dw/dh;let sw,sh,sx,sy;if(ir>rr){sh=img.height;sw=sh*rr;sx=(img.width-sw)/2;sy=0;}else{sw=img.width;sh=sw/rr;sx=0;sy=(img.height-sh)/2;}ctx.drawImage(img,sx,sy,sw,sh,dx,dy,dw,dh);}
+function roundRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function downloadBlob(blob){const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="progres-"+TODAY+".png";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+async function generateCard(oid,nid){const o=state.photos.find(p=>p.id===oid),n=state.photos.find(p=>p.id===nid);if(!o||!n)return;
+  const order=o.date<=n.date?[o,n]:[n,o],before=order[0],after=order[1];
+  const[bi,ai]=await Promise.all([loadImg(imgCache[before.id]),loadImg(imgCache[after.id])]);
+  const W=1080,H=1440,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+  x.fillStyle="#0A0A0A";x.fillRect(0,0,W,H);x.fillStyle="#C8FF00";x.fillRect(0,0,W,12);
+  x.fillStyle="#F0F0F0";x.font="900 86px Arial,sans-serif";x.textBaseline="alphabetic";x.fillText("PROGRES",60,140);
+  const pad=40,top=190,iw=(W-pad*3)/2,ih=iw*4/3;
+  if(bi)drawCover(x,bi,pad,top,iw,ih);else{x.fillStyle="#1E1E1E";x.fillRect(pad,top,iw,ih);}
+  if(ai)drawCover(x,ai,pad*2+iw,top,iw,ih);else{x.fillStyle="#1E1E1E";x.fillRect(pad*2+iw,top,iw,ih);}
+  x.font="700 34px Arial";x.fillStyle="#C8FF00";x.fillText("ÎNAINTE",pad,top+ih+50);x.fillText("DUPĂ",pad*2+iw,top+ih+50);
+  x.font="400 30px Arial";x.fillStyle="#999";
+  x.fillText(fmtLong(before.date)+(before.kg?"  ·  "+before.kg+" kg":""),pad,top+ih+92);
+  x.fillText(fmtLong(after.date)+(after.kg?"  ·  "+after.kg+" kg":""),pad*2+iw,top+ih+92);
+  const by=top+ih+150;x.fillStyle="#151515";roundRect(x,60,by,W-120,150,18);x.fill();
+  const days=daysBetween(before.date,after.date);x.fillStyle="#F0F0F0";x.font="900 60px Arial";x.textAlign="center";
+  if(before.kg&&after.kg){const d=+(after.kg-before.kg).toFixed(1);x.fillText((d>=0?"+":"")+d+" kg  ·  "+days+" zile",W/2,by+95);}
+  else{x.fillText(days+" zile",W/2,by+95);}
+  x.fillStyle="#555";x.font="700 28px Arial";x.fillText("WORKOUT TRACKER",W/2,H-50);x.textAlign="left";
+  c.toBlob(blob=>{if(!blob)return;try{const file=new File([blob],"progres.png",{type:"image/png"});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:"Progresul meu"}).catch(()=>downloadBlob(blob));}
+    else downloadBlob(blob);}catch(e){downloadBlob(blob);}},"image/png");}
+
+/* ===== CORP ===== */
+function setCorpTab(t){state.corpTab=t;render();}
+function viewCorp(){let h='<div class="stack"><div class="seg"><button class="'+(state.corpTab==="greutate"?"on":"")+'" onclick="setCorpTab(\'greutate\')">GREUTATE</button><button class="'+(state.corpTab==="masuratori"?"on":"")+'" onclick="setCorpTab(\'masuratori\')">MĂSURĂTORI</button></div>';
+  h+=state.corpTab==="greutate"?corpGreutate():corpMasuratori();return h+'</div>';}
+function corpGreutate(){let h='<button class="btn btn-primary btn-full" onclick="openAddWeight()">＋ ADAUGĂ CÂNTĂRIRE</button>';
+  if(!state.bodyweight.length)return h+'<div class="empty"><div class="big">FĂRĂ DATE</div>Înregistrează-ți greutatea pentru a urmări evoluția.</div>';
+  const s=state.bodyweight.slice().sort((a,b)=>a.date.localeCompare(b.date));const cur=s[s.length-1].kg,first=s[0].kg,delta=+(cur-first).toFixed(1);
+  h+='<div class="stats"><div class="stat"><div class="cap">ACTUAL</div><div class="val acc">'+cur+' kg</div></div><div class="stat"><div class="cap">SCHIMBARE</div><div class="val '+(delta>=0?"up":"down")+'">'+(delta>=0?"+":"")+delta+' kg</div></div><div class="stat"><div class="cap">CÂNTĂRIRI</div><div class="val">'+s.length+'</div></div></div>';
+  h+='<div class="chart-card"><div class="lbl">GREUTATE CORPORALĂ (kg)</div>'+chartSVG(s.map(e=>({label:fmtShort(e.date),value:e.kg})),ACCENT,{trend:true})+'</div>';
+  h+='<div><div class="lbl">ISTORIC</div><div class="stack" style="gap:8px">';
+  state.bodyweight.slice().sort((a,b)=>b.date.localeCompare(a.date)).forEach(e=>{h+='<div class="entry"><div><div class="ex">'+e.kg+' kg</div><div class="meta">'+fmtLong(e.date)+(e.note?' · '+esc(e.note):'')+'</div></div><button class="del" onclick="deleteWeight(\''+e.id+'\')">×</button></div>';});
+  return h+'</div></div>';}
+function openAddWeight(){openModal('<h3>CÂNTĂRIRE</h3><div class="lbl">GREUTATE (kg)</div><input id="bw-kg" class="field" type="number" inputmode="decimal" placeholder="kg" style="margin-bottom:16px"><div class="lbl">DATA</div><input id="bw-date" class="field" type="date" value="'+TODAY+'" style="margin-bottom:16px"><div class="lbl">NOTĂ (opțional)</div><input id="bw-note" class="field" type="text" placeholder="ex: dimineața, pe nemâncate" style="margin-bottom:18px"><button class="btn btn-primary btn-full" onclick="saveWeight()">SALVEAZĂ</button>');}
+function saveWeight(){const kg=num(document.getElementById("bw-kg").value);if(!kg){alert("Introdu greutatea.");return;}
+  state.bodyweight.push({id:"b"+Date.now(),date:document.getElementById("bw-date").value||TODAY,kg,note:document.getElementById("bw-note").value.trim()});saveAll();closeModal();render();}
+function deleteWeight(id){state.bodyweight=state.bodyweight.filter(e=>e.id!==id);saveAll();render();}
+function corpMasuratori(){let h='<button class="btn btn-primary btn-full" onclick="openAddMeasure()">＋ ADAUGĂ MĂSURĂTORI</button>';
+  if(!state.measurements.length)return h+'<div class="empty"><div class="big">FĂRĂ MĂSURĂTORI</div>Notează circumferințele (bicep, piept, talie…)<br>și urmărește-le în timp.</div>';
+  const partsData=BODY_PARTS.filter(p=>state.measurements.some(m=>m.parts[p]!=null));
+  partsData.forEach(p=>{const ser=state.measurements.filter(m=>m.parts[p]!=null).slice().sort((a,b)=>a.date.localeCompare(b.date)).map(m=>({label:fmtShort(m.date),value:m.parts[p]}));
+    const cur=ser[ser.length-1].value,first=ser[0].value,d=+(cur-first).toFixed(1);
+    h+='<div class="chart-card"><div style="display:flex;justify-content:space-between;align-items:baseline;padding-left:12px;padding-right:8px;margin-bottom:6px"><span style="font-family:var(--display);font-size:18px;letter-spacing:1px">'+esc(p)+'</span><span style="font-size:13px"><b style="color:var(--accent)">'+cur+' cm</b> <span style="color:'+(d>=0?"var(--accent)":"#ff7070")+'">('+(d>=0?"+":"")+d+')</span></span></div>'+chartSVG(ser,ACCENT,{trend:true})+'</div>';});
+  h+='<div><div class="lbl">ISTORIC</div><div class="stack" style="gap:8px">';
+  state.measurements.slice().sort((a,b)=>b.date.localeCompare(a.date)).forEach(m=>{const summ=Object.keys(m.parts).map(k=>k+' '+m.parts[k]).join(' · ');
+    h+='<div class="entry"><div style="min-width:0"><div class="ex">'+fmtLong(m.date)+'</div><div class="meta" style="white-space:normal">'+esc(summ)+' cm</div></div><button class="del" onclick="deleteMeasure(\''+m.id+'\')">×</button></div>';});
+  return h+'</div></div>';}
+function openAddMeasure(){let h='<h3>MĂSURĂTORI (cm)</h3><div class="lbl">DATA</div><input id="ms-date" class="field" type="date" value="'+TODAY+'" style="margin-bottom:16px"><div class="field-note" style="margin-top:-10px;margin-bottom:14px">Completează doar ce vrei să urmărești.</div>';
+  BODY_PARTS.forEach((p,i)=>{h+='<div class="row" style="align-items:center;margin-bottom:9px"><span style="flex:1;font-size:14px">'+esc(p)+'</span><input id="ms-'+i+'" class="field center" type="number" inputmode="decimal" placeholder="cm" style="flex:0 0 110px"></div>';});
+  h+='<button class="btn btn-primary btn-full" style="margin-top:10px" onclick="saveMeasure()">SALVEAZĂ</button>';openModal(h);}
+function saveMeasure(){const parts={};BODY_PARTS.forEach((p,i)=>{const v=num(document.getElementById("ms-"+i).value);if(v>0)parts[p]=v;});
+  if(!Object.keys(parts).length){alert("Completează cel puțin o măsurătoare.");return;}
+  state.measurements.push({id:"mz"+Date.now(),date:document.getElementById("ms-date").value||TODAY,parts});saveAll();closeModal();render();}
+function deleteMeasure(id){state.measurements=state.measurements.filter(m=>m.id!==id);saveAll();render();}
+
+/* ===== menu / export / import ===== */
+function openMenu(){openModal('<h3>MENIU</h3><div class="menu-item" onclick="exportData()"><span class="mi-ic">⬇</span><div><div>Salvează backup</div><div class="field-note" style="margin:0">Descarcă toate datele + pozele (.json)</div></div></div><div class="menu-item" onclick="document.getElementById(\'import-file\').click()"><span class="mi-ic">⬆</span><div><div>Importă backup</div><div class="field-note" style="margin:0">Restaurează dintr-un fișier .json</div></div></div><div class="menu-item" onclick="wipeAll()" style="color:var(--danger)"><span class="mi-ic">⌫</span><div><div>Șterge tot</div><div class="field-note" style="margin:0">Elimină definitiv toate datele</div></div></div><div class="field-note" style="margin-top:14px">Datele sunt salvate doar pe acest dispozitiv. Fă un backup periodic ca să nu le pierzi.</div>');}
+async function exportData(){const images={};for(const p of state.photos)images[p.id]=imgCache[p.id]||await idbGet(p.id);
+  const data={v:2,exported:TODAY,workouts:state.workouts,bodyweight:state.bodyweight,measurements:state.measurements,photos:state.photos,customEx:state.customEx,images};
+  const blob=new Blob([JSON.stringify(data)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="workout-backup-"+TODAY+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);closeModal();}
+document.getElementById("import-file").addEventListener("change",function(){const f=this.files[0];if(!f)return;const reader=new FileReader();
+  reader.onload=async e=>{try{const d=JSON.parse(e.target.result);state.workouts=d.workouts||[];state.bodyweight=d.bodyweight||[];state.measurements=d.measurements||[];state.photos=d.photos||[];state.customEx=d.customEx||[];
+    if(d.images){for(const id in d.images){await idbPut(id,d.images[id]);imgCache[id]=d.images[id];}}saveAll();closeModal();render();alert("Backup importat cu succes.");}catch(err){alert("Fișier invalid.");}this.value="";};
+  reader.readAsText(f);});
+function wipeAll(){if(!confirm("Sigur ștergi TOATE datele? Acțiunea nu poate fi anulată."))return;
+  state.photos.forEach(p=>idbDel(p.id));state.workouts=[];state.bodyweight=[];state.measurements=[];state.photos=[];state.customEx=[];state.activeRoutine=null;
+  for(const k in imgCache)delete imgCache[k];lsDel("wt_workouts");lsDel("wt_bodyweight");lsDel("wt_measurements");lsDel("wt_photos");lsDel("wt_customEx");closeModal();go("log");}
+
+/* ===== modal ===== */
+function openModal(html){document.getElementById("sheet-content").innerHTML=html;document.getElementById("overlay").classList.add("show");}
+function closeModal(){document.getElementById("overlay").classList.remove("show");}
+
+/* ===== init ===== */
+(async function init(){
+  idb=await openDB();await loadAll();render();
+})();
+</script>
+</body>
+</html>
